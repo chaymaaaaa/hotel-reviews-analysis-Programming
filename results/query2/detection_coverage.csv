@@ -1,0 +1,6 @@
+Metric,Initial Rules,Improved Rules
+Eligible reviews,357740.0,357740.0
+Reviews with detected complaints,85197.0,91685.0
+Reviews without detected complaints,272543.0,266055.0
+Reviews with multiple complaints,12081.0,14963.0
+Coverage (%),23.82,25.63
