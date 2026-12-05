@@ -85,35 +85,40 @@ The preprocessing pipeline automatically generates the cleaned dataset in:
 
 `data/processed/hotel_reviews_cleaned.csv`
 
+
 ## 4. Project Structure
 
 ```text
 hotel-reviews-analysis-Programming/
-Ôö£ÔöÇÔöÇ data/
-Ôöé   Ôö£ÔöÇÔöÇ raw/
-Ôöé   ÔööÔöÇÔöÇ processed/
-Ôö£ÔöÇÔöÇ notebooks/
-Ôö£ÔöÇÔöÇ results/
-Ôö£ÔöÇÔöÇ src/
-Ôöé   Ôö£ÔöÇÔöÇ __init__.py
-Ôöé   Ôö£ÔöÇÔöÇ data_preparation.py
-Ôöé   Ôö£ÔöÇÔöÇ eda_visualization.py
-Ôöé   Ôö£ÔöÇÔöÇ preprocessing.py
-Ôöé   Ôö£ÔöÇÔöÇ aggregation.py
-Ôöé   Ôö£ÔöÇÔöÇ aggregation_visualization.py
-Ôöé   Ôö£ÔöÇÔöÇ pattern_mining.py
-Ôöé   Ôö£ÔöÇÔöÇ forecasting.py
-Ôöé   Ôö£ÔöÇÔöÇ spatial_clustering.py
-Ôöé   ÔööÔöÇÔöÇ dashboard.py
-Ôö£ÔöÇÔöÇ tests/
-Ôöé   Ôö£ÔöÇÔöÇ test_preprocessing.py
-Ôöé   ÔööÔöÇÔöÇ test_aggregation.py
-│   └── test_pattern_mining.py
-Ôö£ÔöÇÔöÇ main.py
-Ôö£ÔöÇÔöÇ requirements.txt
-Ôö£ÔöÇÔöÇ README.md
-ÔööÔöÇÔöÇ .gitignore
+|-- data/
+|   |-- raw/
+|   `-- processed/
+|-- notebooks/
+|   |-- data_preparation_query1.ipynb
+|   `-- query2_pattern_mining.ipynb
+|-- results/
+|   `-- query2/
+|-- src/
+|   |-- __init__.py
+|   |-- data_preparation.py
+|   |-- eda_visualization.py
+|   |-- preprocessing.py
+|   |-- aggregation.py
+|   |-- aggregation_visualization.py
+|   |-- pattern_mining.py
+|   |-- forecasting.py
+|   |-- spatial_clustering.py
+|   `-- dashboard.py
+|-- tests/
+|   |-- test_preprocessing.py
+|   |-- test_aggregation.py
+|   `-- test_pattern_mining.py
+|-- main.py
+|-- requirements.txt
+|-- README.md
+`-- .gitignore
 ```
+
 
 ## 5. Installation
 
