@@ -19,6 +19,8 @@ from src.aggregation import (
 
 from src.aggregation_visualization import plot_country_summary
 
+from src.pattern_mining import run_pattern_mining
+
 from src.forecasting import (
     run_forecasting_pipeline,
     save_forecast_results,
@@ -53,51 +55,50 @@ def main():
     # 1. Data collection
     # --------------------------------------------------
 
-    # Load the original hotel reviews dataset.
     df = load_data()
 
     # --------------------------------------------------
     # 2. Exploratory data analysis
     # --------------------------------------------------
 
-    # Understand the dataset structure, quality,
-    # temporal coverage and geographical distribution.
     explore_data(df)
     analyze_data_quality(df)
     explore_temporal_spatial(df)
 
-    # Generate exploratory visualizations.
     plot_eda(df)
 
     # --------------------------------------------------
     # 3. Data preprocessing and transformation
     # --------------------------------------------------
 
-    # Prepare a consistent dataset for all analytical queries.
     cleaned_df = clean_data(df)
 
-    # Save the cleaned dataset for reproducibility.
     save_cleaned_data(cleaned_df)
 
     # --------------------------------------------------
     # 4. Query 1: Grouping and aggregation
     # --------------------------------------------------
 
-    # Calculate country-level analytical indicators.
     country_summary = aggregate_by_country(cleaned_df)
 
-    # Export the analytical results.
     save_aggregation_results(country_summary)
 
     # --------------------------------------------------
     # 5. Visualization and interpretation (Query 1)
     # --------------------------------------------------
 
-    # Generate charts to support interpretation of Query 1.
     plot_country_summary(country_summary)
 
     # --------------------------------------------------
-    # 6. Query 3: Temporal analysis and forecasting
+    # 6. Query 2: Frequent complaint pattern mining
+    # --------------------------------------------------
+
+    # Identify complaint categories, extract frequent
+    # patterns and association rules, and export results.
+    run_pattern_mining(cleaned_df)
+
+    # --------------------------------------------------
+    # 7. Query 3: Temporal analysis and forecasting
     # --------------------------------------------------
 
     # Aggregate satisfaction over time, evaluate forecast
@@ -108,27 +109,22 @@ def main():
     plot_forecast_results(forecast_bundle)
 
     # --------------------------------------------------
-    # 7. Query 4: Spatial clustering of hotels
+    # 8. Query 4: Spatial clustering of hotels
     # --------------------------------------------------
 
-    # Group hotels that are close to each other into hotel areas
-    # with DBSCAN, compare their satisfaction and export the results.
+    # Group hotels that are close to each other into hotel
+    # areas with DBSCAN and export the results.
     run_spatial_clustering(cleaned_df)
 
     # --------------------------------------------------
-    # 8. Interactive dashboard (static HTML export)
+    # 9. Interactive dashboard (static HTML export)
     # --------------------------------------------------
 
-    # Export the dashboard as a standalone HTML file that shows
-    # the results found in the results/ folder.
+    # Export the dashboard as a standalone HTML file.
     # Run `python -m src.dashboard` for the interactive version.
     export_dashboard_html("results/dashboard.html")
 
-    # Query 2 reads/exports in results/query2/; its pipeline call
-    # can be added alongside once Maryem's integration hook is ready.
-
 
 # Execute the pipeline only when this file is run directly.
-# Importing this module does not automatically run the analysis.
 if __name__ == "__main__":
     main()
