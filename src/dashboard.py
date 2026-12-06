@@ -54,16 +54,25 @@ QUERY_TEXT = {
                 "complaints, not a cause."
     },
     "q3": {
-        "title": "Query 3 - Review activity over time",
-        "what": "Shows how the number of reviews changes over time "
-                "and forecasts the coming months.",
-        "how": "Reviews are counted per month, then a forecasting model "
-               "is fitted on the past and projected forward. "
-               "(Method details: see the Query 3 notebook section.)",
-        "read": "The solid line is what happened, the dashed line is the "
-                "forecast. The dataset covers only two years, so the "
-                "forecast sees only two seasonal cycles and should be "
-                "read as an indication."
+        "title": "Query 3 - Average reviewer score over time",
+        "what": "Shows how the average reviewer score changes month by "
+                "month and forecasts the next months.",
+        "how": "For each month, the average reviewer score is the sum of "
+               "the scores given that month divided by the number of "
+               "reviews of that month. The series is split by time: the "
+               "model (damped Holt exponential smoothing) is fitted on "
+               "the earlier months only and tested on the last four "
+               "months, then compared with a naive baseline that repeats "
+               "the last value. The forecast covers the four months "
+               "after the end of the data (MAE and RMSE are in the "
+               "notebook).",
+        "read": "The solid line is the observed average reviewer score "
+                "(out of 10), the dashed line is the forecast and the "
+                "shaded band is its confidence interval. The dataset "
+                "covers only two years, so the forecast sees only two "
+                "seasonal cycles and should be read as an indication. "
+                "It refers to the end of the dataset (August 2017), not "
+                "to the hotels today."
     },
     "q4": {
         "title": "Query 4 - Hotel areas on the map",
@@ -300,8 +309,8 @@ def build_query3_figure(forecast):
         )
 
     figure.update_layout(
-        title="Reviews per month: actual and forecast",
-        xaxis_title="Month", yaxis_title="Number of reviews"
+        title="Average reviewer score per month: actual and forecast",
+        xaxis_title="Month", yaxis_title="Average reviewer score"
     )
     return figure
 
