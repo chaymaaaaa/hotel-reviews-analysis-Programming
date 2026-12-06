@@ -429,7 +429,7 @@ average reviewer scores can be expected in the coming months?
 1. Convert review dates into datetime format.
 2. Aggregate reviews by month.
 3. Calculate monthly review counts, mean scores and median scores.
-4. Identify missing periods and handle incomplete boundary months.
+4. Identify missing periods and exclude incomplete boundary months (`drop_incomplete_edges=True`), so the modeled series starts on a complete month (`September 2015`).
 5. Split the time series chronologically into training and test sets.
 6. Reserve the last four historical months for model evaluation.
 7. Apply Damped Holt Exponential Smoothing.
@@ -456,6 +456,8 @@ Lower MAE and RMSE values indicate better forecasting accuracy.
 
 The historical monthly average reviewer scores remain relatively
 stable, ranging approximately from 8.20 to 8.55.
+
+On the chronological test set (`4` months), **Damped Holt Exponential Smoothing** achieved `Test MAE = 0.1032` and `Test RMSE = 0.1121`, compared with `Test MAE = 0.1014` and `Test RMSE = 0.1103` for the **Naive Last-Value Baseline** (reflecting the low-volatility behavior of monthly average ratings).
 
 The exported forecasting results contain the following predictions:
 
@@ -497,10 +499,9 @@ These predictions are historical projections based on the
 ### Limitations
 
 - The dataset covers approximately two years.
+- Incomplete boundary months (such as August 2015, which starts on August 4, 2015) are excluded (`drop_incomplete_edges=True`) so the series starts on a complete month (`September 2015`).
 - The model does not explicitly model seasonal effects.
 - Only four historical months are used for testing.
-- The first month of the dataset is incomplete and its handling
-  requires further validation.
 - The uncertainty bands are approximate and are not formal
   statistical confidence intervals.
 - External factors affecting customer satisfaction are not included.
