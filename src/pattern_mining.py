@@ -1018,3 +1018,158 @@ def visualize_cooccurrence(transactions):
     fig.tight_layout()
 
     return fig
+
+# --------------------------------------------------
+# Query 2: Complete execution pipeline
+# --------------------------------------------------
+
+def run_pattern_mining(df, output_dir="results/query2"):
+    """
+    Purpose:
+        Execute the complete Query 2 complaint pattern
+        mining pipeline and export dashboard-ready results.
+
+    Input:
+        df: Shared cleaned hotel reviews DataFrame.
+        output_dir: Directory for CSV files and figures.
+
+    Output:
+        Dictionary containing complaint frequencies,
+        frequent patterns and association rules.
+    """
+    from pathlib import Path
+    import matplotlib.pyplot as plt
+
+    print("\n--- QUERY 2: COMPLAINT PATTERN MINING ---")
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Text preprocessing
+    reviews = preprocess_reviews(df)
+
+    # 2. Complaint identification
+    reviews = identify_complaints(reviews)
+
+    # 3. Boolean transaction construction
+    transactions = build_transactions(reviews)
+
+    # 4. Frequent pattern mining
+    patterns = extract_frequent_patterns(
+        transactions,
+        min_support=0.0005
+    )
+
+    # 5. Individual complaint frequencies
+    frequencies = patterns[
+        patterns["Itemset_Length"] == 1
+    ].copy()
+
+    # 6. Association rules
+    rules = extract_association_rules(
+        patterns,
+        min_confidence=0.05,
+        min_lift=1.0
+    )
+
+    # 7. Export complaint frequencies
+    frequencies[
+        [
+            "Complaint_Pattern",
+            "Review_Count",
+            "support",
+            "Support_Percentage"
+        ]
+    ].to_csv(
+        output_dir / "complaint_frequencies.csv",
+        index=False
+    )
+
+    # 8. Export frequent patterns
+    patterns[
+        [
+            "Complaint_Pattern",
+            "Review_Count",
+            "support",
+            "Support_Percentage",
+            "Itemset_Length"
+        ]
+    ].to_csv(
+        output_dir / "frequent_patterns.csv",
+        index=False
+    )
+
+    # 9. Export association rules
+    rules[
+        [
+            "Antecedent",
+            "Consequent",
+            "support",
+            "confidence",
+            "lift",
+            "Support_Percentage",
+            "Confidence_Percentage"
+        ]
+    ].to_csv(
+        output_dir / "association_rules.csv",
+        index=False
+    )
+
+    # 10. Export complaint co-occurrence matrix
+    binary = transactions.astype("int64")
+    cooccurrence = binary.T @ binary
+
+    cooccurrence.to_csv(
+        output_dir / "complaint_cooccurrence.csv"
+    )
+
+    # 11. Generate and save visualizations
+    figures = {
+        "individual_complaints.png":
+            visualize_patterns(
+                patterns,
+                top_n=12,
+                itemset_length=1
+            ),
+
+        "complaint_combinations.png":
+            visualize_patterns(
+                patterns,
+                top_n=10,
+                itemset_length=2
+            ),
+
+        "association_rules.png":
+            visualize_association_rules(rules),
+
+        "complaint_cooccurrence.png":
+            visualize_cooccurrence(transactions)
+    }
+
+    for filename, fig in figures.items():
+        fig.savefig(
+            output_dir / filename,
+            dpi=300,
+            bbox_inches="tight"
+        )
+
+        plt.close(fig)
+
+    # 12. Display execution summary
+    print(f"Eligible reviews: {len(reviews):,}")
+
+    print(
+        "Reviews with detected complaints:",
+        (reviews["Number_of_Complaints"] > 0).sum()
+    )
+
+    print(f"Frequent patterns: {len(patterns)}")
+    print(f"Association rules: {len(rules)}")
+    print(f"Results saved in: {output_dir}")
+    print("Query 2 completed successfully.")
+
+    return {
+        "complaint_frequencies": frequencies,
+        "frequent_patterns": patterns,
+        "association_rules": rules
+    }
