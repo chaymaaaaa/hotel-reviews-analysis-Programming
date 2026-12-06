@@ -19,6 +19,10 @@ from src.aggregation import (
 
 from src.aggregation_visualization import plot_country_summary
 
+from src.spatial_clustering import run_spatial_clustering
+
+from src.dashboard import export_dashboard_html
+
 
 def main():
     """
@@ -85,9 +89,26 @@ def main():
     # Generate charts to support interpretation of Query 1.
     plot_country_summary(country_summary)
 
-    # Queries 2, 3 and 4 and the interactive dashboard
-    # will be integrated after their respective modules
-    # have been completed and validated.
+    # --------------------------------------------------
+    # 6. Query 4: Spatial clustering of hotels
+    # --------------------------------------------------
+
+    # Group hotels that are close to each other into hotel areas
+    # with DBSCAN, compare their satisfaction and export the results.
+    run_spatial_clustering(cleaned_df)
+
+    # --------------------------------------------------
+    # 7. Interactive dashboard (static HTML export)
+    # --------------------------------------------------
+
+    # Export the dashboard as a standalone HTML file that shows
+    # the results found in the results/ folder.
+    # Run `python -m src.dashboard` for the interactive version.
+    export_dashboard_html("results/dashboard.html")
+
+    # Queries 2 and 3 are integrated into the pipeline when their
+    # modules are validated; the dashboard reads their exported
+    # results (results/query2/ and results/query3/forecast.csv).
 
 
 # Execute the pipeline only when this file is run directly.

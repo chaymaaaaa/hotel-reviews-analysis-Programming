@@ -1,0 +1,11 @@
+Cluster,Country,Number_of_Hotels,Number_of_Reviews,Average_Reviewer_Score,Center_lat,Center_lng
+2,Austria,116,30200,8.618,48.204,16.367
+3,Spain,200,57648,8.574,41.39,2.167
+8,United Kingdom,5,5284,8.563,51.508,0.028
+4,Italy,137,29926,8.483,45.474,9.187
+5,Netherlands,81,39151,8.478,52.364,4.889
+1,France,444,57815,8.437,48.864,2.325
+9,Austria,5,1270,8.397,48.234,16.42
+0,United Kingdom,339,214123,8.326,51.509,-0.146
+7,United Kingdom,5,3340,8.272,51.474,-0.183
+6,United Kingdom,8,11430,7.913,51.505,-0.021
