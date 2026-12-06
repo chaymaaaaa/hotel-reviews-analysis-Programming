@@ -114,7 +114,11 @@ def handle_boundary_periods(ts, drop_incomplete_edges=True, min_days_threshold=1
         metadata columns (`is_incomplete_period`, `was_interpolated`).
     """
     out = ts.copy().sort_index()
-    out["is_incomplete_period"] = out["days_observed"] < min_days_threshold
+    days_in_month = out.index.to_series().dt.days_in_month
+    out["is_incomplete_period"] = (
+        (out["days_observed"] < days_in_month)
+        | (out["days_observed"] < min_days_threshold)
+    )
     out["was_interpolated"] = False
 
     if drop_incomplete_edges and len(out) > 2:
@@ -122,11 +126,12 @@ def handle_boundary_periods(ts, drop_incomplete_edges=True, min_days_threshold=1
         last_idx = out.index[-1]
         edges_to_drop = []
 
-        if first_idx.day != 1:
+        first_days_expected = (first_idx + pd.offsets.MonthEnd(0)).day
+        if out.loc[first_idx, "days_observed"] < first_days_expected:
             edges_to_drop.append(first_idx)
 
-        last_day_of_month = (last_idx + pd.offsets.MonthEnd(0)).day
-        if out.loc[last_idx, "days_observed"] < last_day_of_month:
+        last_days_expected = (last_idx + pd.offsets.MonthEnd(0)).day
+        if out.loc[last_idx, "days_observed"] < last_days_expected:
             edges_to_drop.append(last_idx)
 
         if edges_to_drop:
