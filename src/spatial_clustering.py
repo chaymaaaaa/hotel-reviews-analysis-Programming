@@ -18,6 +18,11 @@ EARTH_RADIUS_KM = 6371.0088
 # Label that DBSCAN gives to isolated points (no cluster).
 NOISE_LABEL = -1
 
+# Starting view of the map: the six countries of the dataset
+# (UK, France, Spain, Netherlands, Austria, Italy) fit on screen.
+EUROPE_CENTER = {"lat": 47.0, "lon": 6.0}
+EUROPE_ZOOM = 4
+
 
 def prepare_hotel_locations(df):
     """
@@ -286,7 +291,8 @@ def plot_cluster_map(clustered):
             "Group": False
         },
         color_discrete_map={"Isolated": "lightgrey"},
-        zoom=4,
+        center=EUROPE_CENTER,
+        zoom=EUROPE_ZOOM,
         height=600,
         title="Query 4 - Hotel areas found by DBSCAN"
     )
