@@ -95,9 +95,21 @@ hotel-reviews-analysis-Programming/
 |   `-- processed/
 |-- notebooks/
 |   |-- data_preparation_query1.ipynb
-|   `-- query2_pattern_mining.ipynb
+|   |-- query2_pattern_mining.ipynb
+|   `-- final_project_analysis.ipynb
 |-- results/
-|   `-- query2/
+|   |-- query2/
+|   |-- query3/
+|   |-- query4/
+|   |-- country_summary.csv
+|   |-- reviewer_score_distribution.png
+|   |-- reviews_per_country.png
+|   |-- monthly_review_trends.png
+|   |-- q1_average_score_by_country.png
+|   |-- q1_hotels_by_country.png
+|   |-- q1_reviews_vs_satisfaction.png
+|   |-- q3_satisfaction_forecast.png
+|   `-- dashboard.html
 |-- src/
 |   |-- __init__.py
 |   |-- data_preparation.py
@@ -112,7 +124,8 @@ hotel-reviews-analysis-Programming/
 |-- tests/
 |   |-- test_preprocessing.py
 |   |-- test_aggregation.py
-|   `-- test_pattern_mining.py
+|   |-- test_pattern_mining.py
+|   `-- test_spatial_clustering.py
 |-- main.py
 |-- requirements.txt
 |-- README.md
@@ -388,7 +401,7 @@ verified using a manually calculated synthetic dataset.
 
 All 21 Query 2 unit tests passed.
 
-The complete project test suite also passed all 35 tests.
+The complete project test suite also passed all 45 tests.
 
 ### Limitations
 
@@ -406,7 +419,93 @@ The complete project test suite also passed all 35 tests.
 
 ## 11. Query 3 - Temporal Forecasting
 
-Status: Under development.
+### Research Question
+
+How does customer satisfaction evolve over time, and what
+average reviewer scores can be expected in the coming months?
+
+### Methodology
+
+1. Convert review dates into datetime format.
+2. Aggregate reviews by month.
+3. Calculate monthly review counts, mean scores and median scores.
+4. Identify missing periods and handle incomplete boundary months.
+5. Split the time series chronologically into training and test sets.
+6. Reserve the last four historical months for model evaluation.
+7. Apply Damped Holt Exponential Smoothing.
+8. Compare the model with a naive last-value baseline.
+9. Evaluate forecasting performance using MAE and RMSE.
+10. Refit the model on the available historical series and forecast
+    the next four months.
+
+### Indicators
+
+| Indicator | Calculation and interpretation |
+|---|---|
+| Monthly mean score | Sum of reviewer scores divided by the number of reviews in each month |
+| Monthly median score | Middle reviewer score for each month |
+| Review count | Number of reviews recorded during each month |
+| MAE | Average absolute difference between actual and predicted scores |
+| RMSE | Square root of the average squared prediction errors |
+| Forecast | Predicted monthly average reviewer score |
+| Uncertainty band | Approximate forecast range based on historical test RMSE |
+
+Lower MAE and RMSE values indicate better forecasting accuracy.
+
+### Main Results
+
+The historical monthly average reviewer scores remain relatively
+stable, ranging approximately from 8.20 to 8.55.
+
+The exported forecasting results contain the following predictions:
+
+| Month | Predicted average score |
+|---|---:|
+| August 2017 | 8.2724 |
+| September 2017 | 8.2686 |
+| October 2017 | 8.2647 |
+| November 2017 | 8.2610 |
+
+The model predicts a slight decrease in average customer
+satisfaction, while overall satisfaction remains relatively high.
+
+These predictions are historical projections based on the
+2015-2017 dataset, not forecasts of current hotel satisfaction.
+
+### Visualization
+
+![Customer satisfaction forecast](results/q3_satisfaction_forecast.png)
+
+### Implementation
+
+- `src/forecasting.py`: reusable forecasting functions.
+- `notebooks/final_project_analysis.ipynb`: integrated analysis.
+- `results/query3/forecast.csv`: exported forecasting results.
+- `results/q3_satisfaction_forecast.png`: forecasting visualization.
+
+### Reusable Functions
+
+- `aggregate_time_series()`
+- `handle_boundary_periods()`
+- `split_chronological_series()`
+- `forecast_satisfaction()`
+- `evaluate_forecast()`
+- `run_forecasting_pipeline()`
+- `save_forecast_results()`
+- `plot_forecast_results()`
+
+### Limitations
+
+- The dataset covers approximately two years.
+- The model does not explicitly model seasonal effects.
+- Only four historical months are used for testing.
+- The first month of the dataset is incomplete and its handling
+  requires further validation.
+- The uncertainty bands are approximate and are not formal
+  statistical confidence intervals.
+- External factors affecting customer satisfaction are not included.
+- Forecasts are estimates rather than guaranteed future outcomes.
+
 
 ## 12. Query 4 - Spatial Clustering
 
@@ -479,187 +578,18 @@ neighbouring areas start to merge.
 
 ### Limitations
 
-The average reviewer score is review-weighted,
-meaning that hotels with more reviews contribute
-more to the country-level average.
+- DBSCAN results depend on the selected radius and the minimum
+  number of hotels required to form a cluster.
+- The selected parameters are exploratory methodological choices.
+- Hotels without valid geographical coordinates are excluded
+  from this query.
+- Coordinates describe hotel locations, not customer locations.
+- Average reviewer scores are review-weighted, meaning that
+  hotels with more reviews contribute more to the results.
+- Geographical coverage is not balanced across countries.
+- Differences in satisfaction between clustered and isolated
+  hotels describe associations and do not establish causality.
 
-The dataset is geographically imbalanced.
-
-The scatter plot contains only six country-level
-observations and does not establish causality.
-
-Hotel identifiers are based on names and addresses
-and may be affected by address inconsistencies.
-
-## 10. Query 2 - Frequent Complaint Pattern Mining
-
-### Objective
-
-Identify recurring complaint categories and discover which
-complaints frequently occur together in European hotel reviews.
-
-### Methodology
-
-1. Normalize negative review text and remove non-complaint
-   placeholders.
-2. Extract complaint categories using contextual regular
-   expressions and negation handling.
-3. Convert detected complaints into Boolean transactions.
-4. Apply FP-Growth to identify frequent complaint itemsets.
-5. Generate association rules using support, confidence
-   and lift.
-6. Visualize and export the results.
-
-### Main Parameters
-
-- Minimum support: 0.05%
-- Minimum confidence: 5%
-- Minimum lift: 1
-- Number of complaint categories: 12
-
-All eligible reviews, including empty transactions,
-are retained in the support denominator.
-
-### Main Results
-
-| Metric | Result |
-|---|---:|
-| Initial reviews | 515,212 |
-| Eligible reviews | 357,740 |
-| Reviews with detected complaints | 91,685 |
-| Detection coverage | 25.63% |
-| Reviews with multiple detected complaints | 14,963 |
-| Frequent itemsets | 40 |
-| Individual complaint categories | 12 |
-| Frequent complaint pairs | 28 |
-| Retained association rules | 21 |
-
-The most frequently detected individual complaints are
-Price and Value, Room Size, and Noise.
-
-The most frequent complaint combination is Breakfast
-and Food with Price and Value, appearing in 3,671
-reviews, with a support of 1.026%.
-
-The association rule Breakfast and Food -> Price and Value
-has a confidence of 47.66% and a lift of 7.86.
-
-### Implementation
-
-- `src/pattern_mining.py`: reusable analysis functions.
-- `notebooks/query2_pattern_mining.ipynb`: complete analysis.
-- `tests/test_pattern_mining.py`: 21 automated unit tests.
-- `results/query2/`: exported tables and visualizations.
-
-### Reusable Functions
-
-- `normalize_text(text)`
-- `preprocess_reviews(df)`
-- `detect_complaints(text)`
-- `identify_complaints(reviews)`
-- `build_transactions(reviews)`
-- `extract_frequent_patterns(transactions, min_support=0.0005)`
-- `extract_association_rules(patterns)`
-- `visualize_patterns(patterns)`
-- `visualize_association_rules(rules)`
-- `visualize_cooccurrence(transactions)`
-
-### How to Run
-
-Generate the cleaned dataset using the shared preprocessing
-pipeline, then execute all cells in:
-
-`notebooks/query2_pattern_mining.ipynb`
-
-Run the Query 2 automated tests:
-
-```bash
-python -m pytest tests/test_pattern_mining.py -v
-```
-
-### Validation
-
-The FP-Growth and association rule calculations were
-verified using a manually calculated synthetic dataset.
-
-All 21 Query 2 unit tests passed.
-
-The complete project test suite also passed all 35 tests.
-
-### Limitations
-
-- Rule-based extraction cannot capture all linguistic
-  variations, implicit complaints or spelling errors.
-- Detection coverage is 25.63% and does not represent
-  classification accuracy.
-- Overlapping category definitions may inflate certain
-  associations, particularly those involving breakfast
-  prices and paid WiFi.
-- Minimum support and confidence thresholds are
-  exploratory methodological choices.
-- Association rules describe co-occurrence and do not
-  establish causality.
-
-## 11. Query 3 - Temporal Forecasting
-
-Status: Under development.
-
-## 12. Query 4 - Spatial Clustering
-
-### Research question
-
-Are there districts where many hotels are close to each other,
-and do guests rate hotels in these districts differently from
-isolated hotels?
-
-### Methodology
-
-1. Convert the review-level dataset into a hotel-level table
-   (one row per `Hotel_ID`, median coordinates). Hotels without
-   coordinates are excluded from Query 4 only.
-2. Apply DBSCAN with the haversine distance, so the radius is a
-   real distance in kilometres. Default parameters: radius 1 km,
-   at least 5 hotels (the hotel included) to form a hotel area.
-3. Hotels with no dense neighbourhood are labelled isolated.
-4. Summarize each hotel area: number of hotels, number of reviews,
-   review-weighted average score and centre of the area.
-5. Compare hotels in a hotel area with isolated hotels.
-6. Compare four radii (0.5, 1, 2 and 5 km) to justify the choice.
-
-### Indicators
-
-| Indicator | Meaning | How to read it |
-|---|---|---|
-| Number of clusters | Number of hotel areas found | More clusters with a smaller radius is normal |
-| Isolated hotels (%) | Share of hotels with no dense neighbourhood | High values mean the radius is too small |
-| Average reviewer score of an area | Mean score over all reviews of the hotels of the area | Compare areas, not individual hotels |
-
-### Implementation
-
-- `src/spatial_clustering.py`: reusable functions
-  (`prepare_hotel_locations`, `cluster_hotels`, `summarize_clusters`,
-  `compare_clustered_vs_isolated`, `evaluate_eps_values`,
-  `plot_cluster_map`, `plot_cluster_scores`, `run_spatial_clustering`).
-- `tests/test_spatial_clustering.py`: 10 automated unit tests.
-- `results/query4/`: exported tables (generated by `python main.py`).
-
-### Results
-
-Run `python main.py` to generate the results in `results/query4/`
-and open `results/dashboard.html` to see the map.
-
-TODO (after running on the full dataset): add the number of hotel
-areas found, the best and worst scoring areas, and the comparison
-between hotels in an area and isolated hotels.
-
-### Limitations
-
-- DBSCAN depends on the radius and on the minimum number of hotels,
-  which are exploratory choices (see the radius comparison table).
-- Hotels without coordinates are not part of this query.
-- Coordinates describe the hotel, not the guest.
-- Differences in average score between areas describe association
-  and do not establish causality.
 
 ## 13. Interactive Dashboard
 
@@ -690,56 +620,107 @@ that works offline and is used as evidence that the dashboard works.
 
 ## 14. Running the Project
 
-### Available notebooks
+### Available Notebooks
 
 - `notebooks/data_preparation_query1.ipynb`: EDA, preprocessing and Query 1.
-- `notebooks/query2_pattern_mining.ipynb`: Query 2 analysis.
+- `notebooks/query2_pattern_mining.ipynb`: detailed Query 2 analysis.
+- `notebooks/final_project_analysis.ipynb`: integrated final project notebook.
 
-### Main pipeline
+### Main Pipeline
 
-Execute the current analysis pipeline:
+Make sure the original dataset is available at:
+
+`data/raw/Hotel_Reviews.csv`
+
+From the project root, execute:
 
 ```bash
 python main.py
 ```
 
-The pipeline currently performs:
+The main pipeline performs the following operations:
 
-1. Dataset loading.
-2. Exploratory data analysis.
-3. EDA visualization.
-4. Data preprocessing.
-5. Cleaned dataset generation.
-6. Country-level aggregation.
-7. Query 1 visualization.
-8. Query 4 spatial clustering.
-9. Dashboard HTML export.
+1. Load the original dataset.
+2. Perform exploratory data analysis.
+3. Generate EDA visualizations.
+4. Clean and preprocess the dataset.
+5. Export the cleaned dataset.
+6. Execute Query 1: country-level grouping and aggregation.
+7. Generate Query 1 visualizations.
+8. Execute Query 2: frequent complaint pattern mining.
+9. Execute Query 3: temporal analysis and satisfaction forecasting.
+10. Export forecasting results and visualizations.
+11. Execute Query 4: spatial clustering using DBSCAN.
+12. Export the standalone dashboard.
 
-Query 2 is available through its dedicated notebook. Query 2 and the remaining analytical modules will be integrated
-during the next development phase.
+All four analytical queries are integrated into the main pipeline.
+
+### Interactive Dashboard
+
+After generating the analytical results, run:
+
+```bash
+python -m src.dashboard
+```
+
+Open the local URL displayed in the terminal to access
+the interactive dashboard.
+
+Alternatively, open the exported HTML dashboard:
+
+`results/dashboard.html`
+
+### Final Notebook
+
+Open `notebooks/final_project_analysis.ipynb` in Jupyter
+Notebook or Visual Studio Code.
+
+Select the Python environment containing the project
+dependencies and execute the notebook cells in order.
+
+### Generated Results
+
+The analytical tables, visualizations and dashboard
+are available in the `results/` directory.
+
 
 ## 15. Testing
 
-The project uses pytest for unit testing.
+The project uses pytest to validate the correctness of its
+main data processing and analytical functions.
 
-Run all tests using:
+Run the complete test suite from the project root:
 
 ```bash
 python -m pytest tests/ -v
 ```
 
-Current test results:
+### Test Results
 
-- Preprocessing: 7 passed.
-- Aggregation: 7 passed.
-- Pattern mining: 21 passed.
-- Spatial clustering: 10 passed.
-- Total: 45 passed.
-- Failed: 0.
+| Module | Test file | Passed |
+|---|---|---:|
+| Data preprocessing | test_preprocessing.py | 7/7 |
+| Country aggregation | test_aggregation.py | 7/7 |
+| Frequent pattern mining | test_pattern_mining.py | 21/21 |
+| Spatial clustering | test_spatial_clustering.py | 10/10 |
+| Total | | 45/45 |
 
-The tests use controlled synthetic datasets to
-validate the core functionality independently
-of the original dataset.
+Latest validation: December 6, 2026.
+
+- Python version: 3.12.10
+- Total tests: 45
+- Passed: 45
+- Failed: 0
+- Success rate: 100%
+- Execution time: 16.10 seconds
+- Warnings: 1 dependency deprecation warning from Dash
+
+The tests use controlled synthetic datasets to verify
+individual functions independently of the original dataset.
+
+Dedicated automated tests for temporal forecasting and
+end-to-end dashboard execution are not yet included.
+
 
 ## 16. Team Responsibilities
 
@@ -752,20 +733,34 @@ of the original dataset.
 
 ## 17. Development Status
 
-- [x] Project initialization
+### Completed
+
+- [x] Dataset selection and description
+- [x] GitHub repository organization
 - [x] Exploratory data analysis
-- [x] Data preprocessing
-- [x] Query 1 implementation
-- [x] Query 1 visualizations
-- [x] Unit testing for preprocessing and Query 1
-- [x] Query 2 implementation
-- [x] Query 2 visualizations
-- [x] Query 2 unit testing
-- [ ] Query 3 implementation
-- [x] Query 4 implementation
-- [x] Interactive dashboard
-- [ ] Final notebook integration
-- [ ] Final presentation
+- [x] Data cleaning and preprocessing
+- [x] Query 1 - Grouping and aggregation
+- [x] Query 2 - Frequent complaint pattern mining
+- [x] Query 3 - Temporal forecasting
+- [x] Query 4 - Spatial clustering
+- [x] Integration of all four queries into main.py
+- [x] Final integrated notebook created
+- [x] Interactive dashboard implementation
+- [x] HTML dashboard export
+- [x] Unit testing - 45 tests passed
+- [x] README documentation updated
+
+### Final Validation and Submission
+
+- [ ] Execute the complete main pipeline
+- [ ] Validate the final notebook from start to finish
+- [ ] Verify dashboard functionality and consistency
+- [ ] Review function documentation and indicator explanations
+- [ ] Finalize presentation slides
+- [ ] Rename final submission files
+- [ ] Prepare the oral presentation and demonstration
+- [ ] Submit final deliverables on DVLC
+
 
 ## 18. Academic Context
 
