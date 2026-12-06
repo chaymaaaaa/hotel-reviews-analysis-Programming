@@ -19,6 +19,12 @@ from src.aggregation import (
 
 from src.aggregation_visualization import plot_country_summary
 
+from src.forecasting import (
+    run_forecasting_pipeline,
+    save_forecast_results,
+    plot_forecast_results
+)
+
 from src.spatial_clustering import run_spatial_clustering
 
 from src.dashboard import export_dashboard_html
@@ -38,8 +44,9 @@ def main():
 
     Output:
         None. Displays exploratory and analytical results,
-        saves the cleaned dataset, exports Query 1 indicators
-        and generates visualizations.
+        saves the cleaned dataset, exports analytical query
+        indicators, generates visualizations and exports
+        the dashboard.
     """
 
     # --------------------------------------------------
@@ -83,14 +90,25 @@ def main():
     save_aggregation_results(country_summary)
 
     # --------------------------------------------------
-    # 5. Visualization and interpretation
+    # 5. Visualization and interpretation (Query 1)
     # --------------------------------------------------
 
     # Generate charts to support interpretation of Query 1.
     plot_country_summary(country_summary)
 
     # --------------------------------------------------
-    # 6. Query 4: Spatial clustering of hotels
+    # 6. Query 3: Temporal analysis and forecasting
+    # --------------------------------------------------
+
+    # Aggregate satisfaction over time, evaluate forecast
+    # accuracy against a naive baseline, export
+    # results/query3/forecast.csv and save the chart.
+    forecast_bundle = run_forecasting_pipeline(cleaned_df)
+    save_forecast_results(forecast_bundle["forecast_table"])
+    plot_forecast_results(forecast_bundle)
+
+    # --------------------------------------------------
+    # 7. Query 4: Spatial clustering of hotels
     # --------------------------------------------------
 
     # Group hotels that are close to each other into hotel areas
@@ -98,7 +116,7 @@ def main():
     run_spatial_clustering(cleaned_df)
 
     # --------------------------------------------------
-    # 7. Interactive dashboard (static HTML export)
+    # 8. Interactive dashboard (static HTML export)
     # --------------------------------------------------
 
     # Export the dashboard as a standalone HTML file that shows
@@ -106,9 +124,8 @@ def main():
     # Run `python -m src.dashboard` for the interactive version.
     export_dashboard_html("results/dashboard.html")
 
-    # Queries 2 and 3 are integrated into the pipeline when their
-    # modules are validated; the dashboard reads their exported
-    # results (results/query2/ and results/query3/forecast.csv).
+    # Query 2 reads/exports in results/query2/; its pipeline call
+    # can be added alongside once Maryem's integration hook is ready.
 
 
 # Execute the pipeline only when this file is run directly.
