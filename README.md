@@ -126,6 +126,10 @@ hotel-reviews-analysis-Programming/
 |   |-- test_aggregation.py
 |   |-- test_pattern_mining.py
 |   `-- test_spatial_clustering.py
+|-- submission/
+|   |-- Damak_notebook.ipynb
+|   |-- Damak_dashboard.html
+|   `-- Damak_slides.pdf
 |-- main.py
 |-- requirements.txt
 |-- README.md
@@ -463,13 +467,13 @@ The exported forecasting results contain the following predictions:
 
 | Month | Predicted average score |
 |---|---:|
-| August 2017 | 8.2724 |
-| September 2017 | 8.2686 |
-| October 2017 | 8.2647 |
-| November 2017 | 8.2610 |
+| August 2017 | 8.2766 |
+| September 2017 | 8.2769 |
+| October 2017 | 8.2771 |
+| November 2017 | 8.2773 |
 
-The model predicts a slight decrease in average customer
-satisfaction, while overall satisfaction remains relatively high.
+The model predicts an almost flat average customer
+satisfaction of about 8.28, which remains relatively high.
 
 These predictions are historical projections based on the
 2015-2017 dataset, not forecasts of current hotel satisfaction.
@@ -684,6 +688,14 @@ dependencies and execute the notebook cells in order.
 The analytical tables, visualizations and dashboard
 are available in the `results/` directory.
 
+### Final Deliverables
+
+The files submitted on DVLC are in the `submission/` directory:
+
+- `Damak_notebook.ipynb`: final integrated notebook, executed from start to finish.
+- `Damak_dashboard.html`: standalone export of the interactive dashboard (optional).
+- `Damak_slides.pdf`: presentation slides.
+
 
 ## 15. Testing
 
@@ -730,7 +742,7 @@ end-to-end dashboard execution are not yet included.
 | Chayma | GitHub management, EDA, preprocessing and Query 1 |
 | Maryem | Query 2 - Frequent pattern mining |
 | Adam | Query 3 - Temporal forecasting and notebook integration |
-| Yousef | Query 4 - Spatial clustering and dashboard |
+| Youssef (team leader) | Query 4 - Spatial clustering and dashboard |
 
 ## 17. Development Status
 
@@ -753,12 +765,12 @@ end-to-end dashboard execution are not yet included.
 
 ### Final Validation and Submission
 
-- [ ] Execute the complete main pipeline
-- [ ] Validate the final notebook from start to finish
-- [ ] Verify dashboard functionality and consistency
-- [ ] Review function documentation and indicator explanations
-- [ ] Finalize presentation slides
-- [ ] Rename final submission files
+- [x] Execute the complete main pipeline
+- [x] Validate the final notebook from start to finish
+- [x] Verify dashboard functionality and consistency
+- [x] Review function documentation and indicator explanations
+- [x] Finalize presentation slides
+- [x] Rename final submission files
 - [ ] Prepare the oral presentation and demonstration
 - [ ] Submit final deliverables on DVLC
 
